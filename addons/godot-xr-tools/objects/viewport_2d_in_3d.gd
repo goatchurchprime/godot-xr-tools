@@ -145,6 +145,9 @@ func _ready() -> void:
 		return
 
 	is_ready = true
+	# PopupMenu, ColorPicker and similar Window-based controls must remain in
+	# the selected viewport rather than escaping into the root application window.
+	_viewport.gui_embed_subwindows = true
 	_static_body.set_viewport(_viewport)
 
 	# Listen for pointer events on the screen body
