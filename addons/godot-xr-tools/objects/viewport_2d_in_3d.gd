@@ -68,6 +68,10 @@ const DEFAULT_LAYER := 0b0000_0000_0101_0000_0000_0000_0000_0001
 # Content properties
 @export_group("Content")
 
+## Viewport to display and receive input. This may point outside this node;
+## the built-in Viewport child remains the default for existing scenes.
+@export_node_path("SubViewport") var viewport_path := NodePath("Viewport")
+
 ## Scene to display in the viewport
 @export var scene: PackedScene: set = set_scene
 
@@ -128,12 +132,20 @@ var _dirty := _DIRTY_ALL
 @onready var _collider: CollisionShape3D = $StaticBody3D/CollisionShape3D
 @onready var _screen: MeshInstance3D = $Screen
 @onready var _static_body: StaticBody3D = $StaticBody3D
-@onready var _viewport: SubViewport = $Viewport
+@onready var _viewport := get_node_or_null(viewport_path) as SubViewport
 
 
 # When the node enters the scene tree for the first time.
 func _ready() -> void:
+	if not is_instance_valid(_viewport):
+		push_error(
+				"Viewport2DIn3D viewport_path does not resolve to a SubViewport: %s"
+				% viewport_path
+		)
+		return
+
 	is_ready = true
+	_static_body.set_viewport(_viewport)
 
 	# Listen for pointer events on the screen body
 	_static_body.connect("pointer_event", _on_pointer_event)

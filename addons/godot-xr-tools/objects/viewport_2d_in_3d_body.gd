@@ -38,6 +38,11 @@ func _ready() -> void:
 	pointer_event.connect(_on_pointer_event)
 
 
+## Sets the viewport which receives pointer input.
+func set_viewport(viewport: Viewport) -> void:
+	_viewport = viewport
+
+
 ## Converts intersection point to screen coordinates
 func global_to_viewport(p_at: Vector3) -> Vector2:
 	var t = $CollisionShape3D.global_transform
